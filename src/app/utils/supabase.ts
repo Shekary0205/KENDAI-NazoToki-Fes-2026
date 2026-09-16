@@ -212,6 +212,7 @@ export async function fetchPublishedFestivalMeta(
 export type PublishResult =
   | { status: "ok"; updatedAt: string | null }
   | { status: "not-setup" }
+  | { status: "no-secret" }
   | { status: "wrong-password" }
   | { status: "error"; message: string };
 
@@ -222,6 +223,7 @@ async function mapRpcError(res: Response): Promise<PublishResult> {
   const code: string | undefined = body?.code;
   const message: string = body?.message || body?.hint || `HTTP ${res.status}`;
   if (/invalid password/i.test(message)) return { status: "wrong-password" };
+  if (/secret not configured/i.test(message)) return { status: "no-secret" };
   if (code === "PGRST202" || (res.status === 404 && !code)) return { status: "not-setup" };
   return { status: "error", message: code ? `${message}（${code}）` : message };
 }

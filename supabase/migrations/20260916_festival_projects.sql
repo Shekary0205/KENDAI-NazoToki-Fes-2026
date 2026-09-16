@@ -5,6 +5,7 @@
 --   1. 下の v_password := 'CHANGE-ME' を実行委員会だけが知る編集パスワード（8文字以上）に書き換える
 --   2. Supabase ダッシュボード → SQL Editor でこのファイル全体を実行する
 --   3. アプリの作成画面（/editor → 公開タブ）でそのパスワードを入力して公開する
+--   ※ パスワードを変えたい／忘れたときは、v_password を書き換えてこのファイル全体を再実行する
 --
 -- 公開データは誰でも読めるが、書き込みは publish_festival() 経由でパスワード検証を
 -- 通った場合のみ行える（anon キーには festival_projects への直接書き込み権限を与えない）。
@@ -41,17 +42,20 @@ create table if not exists public.festival_secrets (
 alter table public.festival_secrets enable row level security;
 revoke all on table public.festival_secrets from anon, authenticated;
 
--- 初期パスワード（必ず書き換えること。'CHANGE-ME' のままだと実行時にエラーで止まる）
+-- 編集パスワードの設定（必ず書き換えること。'CHANGE-ME' のままだと実行時にエラーで止まる）
+-- このファイルを再実行すると、そのとき v_password に書いたパスワードで上書きされる
+-- （パスワードを忘れたときは、書き換えて再実行すればよい）
 do $$
 declare
-  v_password text := 'toryusai';  -- ← ここを編集パスワード（8文字以上）に書き換える
+  v_password text := 'CHANGE-ME';  -- ← ここを編集パスワード（8文字以上）に書き換える
 begin
   if v_password = 'CHANGE-ME' or length(v_password) < 8 then
     raise exception '編集パスワードを設定してください（v_password を8文字以上に書き換えてから実行）';
   end if;
   insert into public.festival_secrets (id, password_hash)
   values ('toryusai', crypt(v_password, gen_salt('bf', 10)))
-  on conflict (id) do nothing;
+  on conflict (id) do update
+    set password_hash = excluded.password_hash;
 end
 $$;
 
@@ -76,6 +80,9 @@ begin
     from public.festival_secrets
    where id = p_id;
 
+  if not found then
+    raise exception 'secret not configured' using errcode = '28000';
+  end if;
   if v_ok is not true then
     raise exception 'invalid password' using errcode = '28000';
   end if;
@@ -121,6 +128,9 @@ begin
     from public.festival_secrets
    where id = p_id;
 
+  if not found then
+    raise exception 'secret not configured' using errcode = '28000';
+  end if;
   if v_ok is not true then
     raise exception 'invalid password' using errcode = '28000';
   end if;
