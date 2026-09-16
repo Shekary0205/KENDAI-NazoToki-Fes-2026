@@ -123,7 +123,7 @@ export default function PublishPanel({ festival, issues, onImport, onStartPrevie
     setPublishResult(null);
     try {
       const tidy = tidyFestival(festival);
-      const result = await publishFestivalToServer(tidy, publishPassword);
+      const result = await publishFestivalToServer(tidy, publishPassword.trim());
       setPublishResult({
         result,
         publishedAt: result.status === "ok" ? result.updatedAt ?? tidy.updatedAt ?? null : null,
@@ -245,7 +245,7 @@ export default function PublishPanel({ festival, issues, onImport, onStartPrevie
     setChanging(true);
     setChangeResult(null);
     try {
-      const result = await changeFestivalPassword(festival.id, oldPassword, newPassword);
+      const result = await changeFestivalPassword(festival.id, oldPassword.trim(), newPassword.trim());
       setChangeResult(result);
       if (result.status === "ok") {
         setOldPassword("");
@@ -351,7 +351,19 @@ export default function PublishPanel({ festival, issues, onImport, onStartPrevie
           <Notice tone="success">公開しました（{formatDateTime(publishResult.publishedAt)}）</Notice>
         )}
         {publishResult && publishResult.result.status === "wrong-password" && (
-          <Notice tone="error">編集パスワードが違います</Notice>
+          <Notice tone="error">
+            <p className="font-semibold">編集パスワードが違います</p>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">
+              <li>有効なのは、SQL を最後に実行したときの <code className="rounded bg-white/70 px-1 text-xs">v_password</code> の値です</li>
+              <li>全角文字や前後の空白が混ざっていないか確認してください</li>
+              <li>分からなくなったときは、SQL ファイルの <code className="rounded bg-white/70 px-1 text-xs">v_password</code> を書き換えて SQL Editor でファイル全体を再実行すると、その値に設定し直せます</li>
+            </ul>
+          </Notice>
+        )}
+        {publishResult && publishResult.result.status === "no-secret" && (
+          <Notice tone="warn">
+            編集パスワードがまだ設定されていません。SQL ファイルの <code className="rounded bg-white/70 px-1 text-xs">v_password</code> を書き換えて、SQL Editor でファイル全体を実行してください。
+          </Notice>
         )}
         {publishResult && publishResult.result.status === "not-setup" && <SetupGuide />}
         {publishResult && publishResult.result.status === "error" && (
@@ -450,6 +462,9 @@ export default function PublishPanel({ festival, issues, onImport, onStartPrevie
         {changeResult && changeResult.status === "ok" && <Notice tone="success">編集パスワードを変更しました</Notice>}
         {changeResult && changeResult.status === "wrong-password" && (
           <Notice tone="error">現在のパスワードが違います</Notice>
+        )}
+        {changeResult && changeResult.status === "no-secret" && (
+          <Notice tone="warn">編集パスワードがまだ設定されていません。SQL ファイルを実行してください。</Notice>
         )}
         {changeResult && changeResult.status === "not-setup" && <SetupGuide />}
         {changeResult && changeResult.status === "error" && (
