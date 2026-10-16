@@ -21,6 +21,7 @@ import { estimateFestivalSize, normalizeFestival, tidyFestival } from "../data/f
 import {
   changeFestivalPassword,
   fetchPublishedFestival,
+  fetchPublishedFestivalMeta,
   publishFestivalToServer,
   type FestivalFetchResult,
   type PublishResult,
@@ -115,6 +116,8 @@ export default function PublishPanel({ festival, issues, onImport, onStartPrevie
   const [publishPassword, setPublishPassword] = useState("");
   const [publishing, setPublishing] = useState(false);
   const [publishResult, setPublishResult] = useState<{ result: PublishResult; publishedAt: string | null } | null>(null);
+  /** 公開直後に参加者側（anon）から読めるかを確認した結果。null = 未確認 */
+  const [publishVisible, setPublishVisible] = useState<boolean | null>(null);
 
   const handlePublish = async () => {
     if (publishing || hasErrors) return;
@@ -128,6 +131,12 @@ export default function PublishPanel({ festival, issues, onImport, onStartPrevie
         result,
         publishedAt: result.status === "ok" ? result.updatedAt ?? tidy.updatedAt ?? null : null,
       });
+      setPublishVisible(null);
+      if (result.status === "ok") {
+        // 参加者と同じ読み取り経路で見えるかを確認する（読み取りポリシーの不備を検出）
+        const check = await fetchPublishedFestivalMeta(festival.id);
+        setPublishVisible(check.status === "ok");
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);
       setPublishResult({ result: { status: "error", message }, publishedAt: null });
@@ -347,8 +356,22 @@ export default function PublishPanel({ festival, issues, onImport, onStartPrevie
           </SmallButton>
         </div>
 
-        {publishResult && publishResult.result.status === "ok" && (
-          <Notice tone="success">公開しました（{formatDateTime(publishResult.publishedAt)}）</Notice>
+        {publishResult && publishResult.result.status === "ok" && publishVisible !== false && (
+          <Notice tone="success">
+            公開しました（{formatDateTime(publishResult.publishedAt)}）
+            {publishVisible === true && " ／ 参加者側からの読み取りも確認できました"}
+          </Notice>
+        )}
+        {publishResult && publishResult.result.status === "ok" && publishVisible === false && (
+          <Notice tone="error">
+            <p className="font-semibold">保存はされましたが、参加者側からデータを読み取れません。</p>
+            <p className="mt-1">
+              テーブル <code className="rounded bg-white/70 px-1 text-xs">festival_projects</code> の読み取りポリシーが無い可能性があります。Supabase の SQL Editor で次を実行してください。
+            </p>
+            <pre className="mt-1 overflow-x-auto rounded bg-white/70 p-2 text-xs">{`create policy "festival_projects_public_read"
+  on public.festival_projects for select
+  to anon, authenticated using (true);`}</pre>
+          </Notice>
         )}
         {publishResult && publishResult.result.status === "wrong-password" && (
           <Notice tone="error">
