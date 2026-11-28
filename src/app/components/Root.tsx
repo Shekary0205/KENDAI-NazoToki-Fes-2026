@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import ScrollToTop from "./ScrollToTop";
 import { Button } from "./ui/button";
 import { Music, Pencil, X, RefreshCw } from "lucide-react";
-import { useBgm } from "../context/BgmContext";
+import { useBgm, BGM_AVAILABLE } from "../context/BgmContext";
 import { useFestival } from "../context/FestivalContext";
 import { saveGameProgress } from "../data/progress";
 import { stopPreview } from "../data/festival-store";
@@ -88,19 +88,21 @@ export default function Root() {
 
       <Outlet />
 
-      {/* BGM コントロール */}
-      <div className="w-full pt-2 pb-6 text-center space-y-1 bg-washi">
-        <p className="text-xs text-sumi/60">♪ 音を添えて巡る</p>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={toggleBgm}
-          className="text-xs h-8 px-3 border-fuji/30 text-fuji-deep hover:bg-fuji-light"
-        >
-          <Music className="w-3 h-3 mr-1" />
-          {isPlaying ? "BGM停止" : "BGM再生"}
-        </Button>
-      </div>
+      {/* BGM コントロール（音源を用意するまで非表示） */}
+      {BGM_AVAILABLE && (
+        <div className="w-full pt-2 pb-6 text-center space-y-1 bg-washi">
+          <p className="text-xs text-sumi/60">♪ 音を添えて巡る</p>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={toggleBgm}
+            className="text-xs h-8 px-3 border-fuji/30 text-fuji-deep hover:bg-fuji-light"
+          >
+            <Music className="w-3 h-3 mr-1" />
+            {isPlaying ? "BGM停止" : "BGM再生"}
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

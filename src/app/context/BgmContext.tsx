@@ -1,4 +1,4 @@
-import { createContext, useContext, useRef, useState, useCallback, type ReactNode } from "react";
+import { createContext, useContext, useState, useCallback, type ReactNode } from "react";
 
 import type { BgmTrackId } from "../data/festival-types";
 
@@ -28,77 +28,25 @@ interface BgmContextValue {
 
 const BgmContext = createContext<BgmContextValue | null>(null);
 
-const TRACKS: Record<BgmTrack, string> = {
-  gym: "/audio/pokemon-gym.wav",
-  field: "/audio/tokiwa-forest.wav",
-  cave: "/audio/cave.wav",
-  mansion: "/audio/mansion.wav",
-  lastRoad: "/audio/last-road.wav",
-  trainer: "/audio/trainer-appears.wav",
-  battle: "/audio/vs-gym-leader.wav",
-  wildBattle: "/audio/vs-wild.wav",
-  trainerBattle: "/audio/vs-trainer.wav",
-  finalBattle: "/audio/final-battle.wav",
-  victory: "/audio/victory.wav",
-};
+/**
+ * BGM は現在なし。
+ * 以前は試験的に市販 BGM の音源ファイルを置いていたが、権利の都合でリポジトリから削除した。
+ * 画面側の呼び出し（switchTrack など）はそのまま使えるよう、曲の切り替えは状態だけを記録する。
+ * 自作・フリー音源を用意したら、ここで曲ごとの URL を持たせて再生処理を戻す。
+ */
+export const BGM_AVAILABLE = false;
 
 export function BgmProvider({ children }: { children: ReactNode }) {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const trackRef = useRef<BgmTrack>("gym");
   const [currentTrack, setCurrentTrack] = useState<BgmTrack>("gym");
 
-  const getAudio = useCallback(() => {
-    if (!audioRef.current) {
-      audioRef.current = new Audio(TRACKS[trackRef.current]);
-      audioRef.current.loop = true;
-      audioRef.current.volume = 0.3;
-    }
-    return audioRef.current;
+  const toggleBgm = useCallback(() => {}, []);
+
+  const switchTrack = useCallback((track: BgmTrack) => {
+    setCurrentTrack(track);
   }, []);
 
-  const toggleBgm = useCallback(() => {
-    const audio = getAudio();
-
-    if (isPlaying) {
-      audio.pause();
-      setIsPlaying(false);
-    } else {
-      const expectedSrc = new URL(TRACKS[trackRef.current], window.location.origin).href;
-      if (audio.src !== expectedSrc) {
-        audio.src = TRACKS[trackRef.current];
-      }
-      audio.play().catch((err) => console.error("BGM再生失敗:", err));
-      setIsPlaying(true);
-    }
-  }, [isPlaying, getAudio]);
-
-  const switchTrack = useCallback(
-    (track: BgmTrack) => {
-      if (track === trackRef.current) return;
-
-      trackRef.current = track;
-      setCurrentTrack(track);
-
-      const audio = getAudio();
-      const wasPlaying = !audio.paused;
-
-      if (wasPlaying) {
-        audio.pause();
-      }
-
-      audio.src = TRACKS[track];
-      audio.currentTime = 0;
-
-      if (wasPlaying) {
-        audio.play().catch((err) => console.error("BGM切替失敗:", err));
-      }
-    },
-    [getAudio]
-  );
-
   return (
-    <BgmContext.Provider value={{ isPlaying, currentTrack, toggleBgm, switchTrack }}>
+    <BgmContext.Provider value={{ isPlaying: false, currentTrack, toggleBgm, switchTrack }}>
       {children}
     </BgmContext.Provider>
   );
