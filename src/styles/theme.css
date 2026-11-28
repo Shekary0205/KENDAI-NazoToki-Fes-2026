@@ -125,7 +125,14 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-washi text-ink;
+    font-family: var(--font-gothic);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-mincho);
+    font-weight: 700;
   }
 
   /**
@@ -177,5 +184,126 @@
     font-size: var(--text-base);
     font-weight: var(--font-weight-normal);
     line-height: 1.5;
+  }
+}
+
+
+/* ===== 藤龍祭テーマ: 和風装飾 ===== */
+
+/* 和紙の質感（ノイズ + かすかな縦目） */
+.washi-texture {
+  background-color: var(--color-washi);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.3 0 0 0 0 0.25 0 0 0 0 0.2 0 0 0 0.06 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* 青海波（せいがいは）文様 */
+.seigaiha {
+  background-color: transparent;
+  background-image:
+    radial-gradient(circle at 50% 100%, transparent 62%, rgba(74, 53, 121, 0.10) 63%, rgba(74, 53, 121, 0.10) 66%, transparent 67%),
+    radial-gradient(circle at 50% 100%, transparent 76%, rgba(74, 53, 121, 0.08) 77%, rgba(74, 53, 121, 0.08) 80%, transparent 81%);
+  background-size: 48px 24px;
+}
+
+/* 麻の葉風の薄い格子 */
+.asanoha {
+  background-image:
+    linear-gradient(30deg, rgba(74, 53, 121, 0.06) 1px, transparent 1px),
+    linear-gradient(150deg, rgba(74, 53, 121, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(74, 53, 121, 0.06) 1px, transparent 1px);
+  background-size: 36px 62px, 36px 62px, 36px 62px;
+}
+
+/* 和風カード枠（二重線） */
+.jp-frame {
+  position: relative;
+  border: 1px solid rgba(74, 53, 121, 0.35);
+  box-shadow:
+    0 0 0 4px var(--color-washi),
+    0 0 0 5px rgba(74, 53, 121, 0.25),
+    0 12px 30px -12px rgba(34, 31, 40, 0.35);
+}
+
+/* 見出しの飾り（左右の金線） */
+.jp-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-family: var(--font-mincho);
+}
+.jp-heading::before,
+.jp-heading::after {
+  content: "";
+  display: block;
+  width: 2.25rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+}
+
+/* 縦書き */
+.tategaki {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  letter-spacing: 0.25em;
+}
+
+/* 藤の花びらが舞う */
+@keyframes petal-fall {
+  0%   { transform: translate3d(0, -10vh, 0) rotate(0deg) scale(var(--petal-scale, 1)); opacity: 0; }
+  10%  { opacity: 0.9; }
+  100% { transform: translate3d(var(--petal-drift, 40px), 110vh, 0) rotate(540deg) scale(var(--petal-scale, 1)); opacity: 0; }
+}
+.petal {
+  position: absolute;
+  top: 0;
+  width: 10px;
+  height: 14px;
+  border-radius: 60% 60% 60% 60% / 80% 80% 40% 40%;
+  background: linear-gradient(180deg, #d9c2f5, #9d7fd6);
+  opacity: 0;
+  animation: petal-fall var(--petal-duration, 9s) linear infinite;
+  animation-delay: var(--petal-delay, 0s);
+  pointer-events: none;
+}
+
+/* 竹が風に揺れる */
+@keyframes bamboo-sway {
+  0%, 100% { transform: rotate(-1.2deg); }
+  50%      { transform: rotate(1.2deg); }
+}
+.bamboo-sway {
+  transform-origin: bottom center;
+  animation: bamboo-sway 6s ease-in-out infinite;
+}
+
+/* 揺れる（ダメージ演出） */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+  20%, 40%, 60%, 80% { transform: translateX(10px); }
+}
+.animate-shake {
+  animation: shake 0.5s;
+}
+
+/* 紙吹雪の落下 */
+@keyframes fall {
+  from { transform: translateY(-100vh) rotate(0deg); }
+  to   { transform: translateY(100vh) rotate(360deg); }
+}
+
+/* ゆっくり浮遊 */
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-8px); }
+}
+.float-slow {
+  animation: float-slow 4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .petal, .bamboo-sway, .float-slow, .animate-shake {
+    animation: none;
   }
 }

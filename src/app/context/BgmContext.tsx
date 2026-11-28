@@ -1,6 +1,23 @@
 import { createContext, useContext, useRef, useState, useCallback, type ReactNode } from "react";
 
-export type BgmTrack = "gym" | "field" | "cave" | "mansion" | "lastRoad" | "trainer" | "battle" | "wildBattle" | "trainerBattle" | "finalBattle" | "victory";
+import type { BgmTrackId } from "../data/festival-types";
+
+export type BgmTrack = BgmTrackId;
+
+/** 作成画面で表示するBGMの名称 */
+export const BGM_TRACK_LABELS: Record<BgmTrack, string> = {
+  gym: "館内（コース選択）",
+  field: "森（謎解き中・標準）",
+  cave: "洞窟",
+  mansion: "屋敷",
+  lastRoad: "最後の道",
+  trainer: "敵が現れた",
+  battle: "戦闘（標準）",
+  wildBattle: "戦闘（野生）",
+  trainerBattle: "戦闘（トレーナー）",
+  finalBattle: "戦闘（ボス）",
+  victory: "勝利",
+};
 
 interface BgmContextValue {
   isPlaying: boolean;
