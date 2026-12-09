@@ -8,6 +8,8 @@
 
 <!-- スクリーンショットを docs/screenshots/ に置いて、ここに 2〜3 枚並べる -->
 
+<img src="docs/screenshots/gakubu-yakugakubu.png" alt="学部巡り版 薬学部の謎の画面" width="300">
+
 ## 2 つの版
 
 | 版 | 時期 | 内容 |
