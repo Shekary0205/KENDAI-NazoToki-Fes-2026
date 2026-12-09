@@ -2,36 +2,3 @@
 @source '../**/*.{js,ts,jsx,tsx}';
 
 @import 'tw-animate-css';
-
-/* 藤龍祭テーマ: 和の色とフォント */
-@theme {
-  --color-washi: #f6f1e7;
-  --color-washi-dark: #ebe3d3;
-  --color-sumi: #4a4552;
-  --color-sumi-light: #ecebee;
-  --color-sumi-deep: #221f28;
-  --color-ink: #26222c;
-  --color-fuji: #7b5fb8;
-  --color-fuji-light: #efe6fb;
-  --color-fuji-deep: #4a3579;
-  --color-take: #4f8a4b;
-  --color-take-light: #e6f2e1;
-  --color-take-deep: #2f5a2c;
-  --color-ryu: #2f5a8a;
-  --color-ryu-light: #e3edf7;
-  --color-ryu-deep: #1b3555;
-  --color-shu: #c0392b;
-  --color-shu-light: #fbe8e4;
-  --color-shu-deep: #7d2219;
-  --color-kin: #b8912b;
-  --color-kin-light: #fbf3dc;
-  --color-kin-deep: #6f5514;
-  --color-sakura: #d9738f;
-  --color-sakura-light: #fde8ee;
-  --color-sakura-deep: #8e3d54;
-  --color-gold: #c9a227;
-
-  --font-mincho: "Shippori Mincho", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
-  --font-gothic: "Zen Kaku Gothic New", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
-  --font-brush: "Yuji Syuku", "Shippori Mincho", "Hiragino Mincho ProN", serif;
-}

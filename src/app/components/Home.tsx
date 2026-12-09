@@ -1,127 +1,92 @@
 import { Link } from "react-router";
-import { MapPin, Search, Trophy, ScrollText } from "lucide-react";
 import { Button } from "./ui/button";
-import JpScene from "./jp/JpScene";
-import JpHeading from "./jp/JpHeading";
-import { DragonSilhouette } from "./jp/motifs";
-import { useFestival } from "../context/FestivalContext";
-import { loadParticipantAccount } from "../data/progress";
-import { COURSE_PALETTES } from "../theme/palette";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "./ui/card";
+import { MapPin, Search, Trophy } from "lucide-react";
 
 export default function Home() {
-  const { festival, source } = useFestival();
-  const account = loadParticipantAccount();
-
-  /** テストプレイ用に開いたタブなら、作成画面のタブに戻るためにこのタブを閉じる */
-  const openEditor = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (source === "preview" && window.opener) {
-      e.preventDefault();
-      window.close();
-    }
-  };
-
   return (
-    <JpScene variant="washi" wisteria petals>
-      <div className="mx-auto max-w-2xl px-4 pb-10 pt-16 md:pt-20 space-y-8">
-        {/* タイトル */}
-        <div className="text-center space-y-3">
-          <DragonSilhouette className="mx-auto w-48 text-fuji/50 float-slow" />
-          <p className="font-brush text-6xl md:text-7xl text-fuji-deep tracking-[0.15em]">藤龍祭</p>
-          <h1 className="font-mincho text-2xl md:text-3xl font-bold text-ink tracking-wider">
-            {festival.title}
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-green-50 flex items-center justify-center p-4">
+      <div className="max-w-2xl w-full space-y-8">
+        <div className="text-center space-y-4">
+          <h1 className="text-4xl md:text-5xl font-bold text-blue-900">
+            KENDAI謎解きフェス2026
           </h1>
-          <p className="text-sm text-sumi tracking-widest">{festival.subtitle}</p>
+          <p className="text-xl text-gray-700">高崎健康福祉大学</p>
+          <p className="text-lg text-gray-600">新入生歓迎 学内探索型謎解きイベント</p>
         </div>
 
-        {/* 紹介 */}
-        <section className="jp-frame rounded-xl bg-white/85 p-6 md:p-8 space-y-6">
-          <JpHeading size="md">物語</JpHeading>
-          {festival.description && (
-            <p className="whitespace-pre-line text-center font-mincho text-base leading-loose text-ink">
-              {festival.description}
-            </p>
-          )}
-
-          <div className="space-y-5">
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-fuji-light text-fuji-deep">
-                <MapPin className="h-5 w-5" />
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-mincho text-lg font-bold text-ink">{festival.courses.length}つの道を巡る</h3>
-                <p className="text-sm text-sumi">好きな道から始められます。順番は自由です。</p>
-                <ul className="mt-2 flex flex-wrap gap-2">
-                  {festival.courses.map((course) => {
-                    const p = COURSE_PALETTES[course.color];
-                    return (
-                      <li key={course.id} className={`rounded-full px-3 py-1 text-xs font-semibold ${p.badge}`}>
-                        {course.icon} {course.name}
-                        {course.area && <span className="ml-1 opacity-70">（{course.area}）</span>}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-take-light text-take-deep">
-                <Search className="h-5 w-5" />
-              </div>
-              <div>
-                <h3 className="font-mincho text-lg font-bold text-ink">謎を解く</h3>
-                <p className="text-sm text-sumi">
-                  画面の案内に従ってブースを訪れ、掲示物やスタッフの言葉をヒントに謎を解こう。
-                  行く手を阻む者が現れたら、クイズで打ち払え。
-                </p>
-              </div>
-            </div>
-
-            {festival.prizeInfo && (
+        <Card className="shadow-xl">
+          <CardHeader>
+            <CardTitle className="text-2xl">イベント概要</CardTitle>
+            <CardDescription className="text-base">
+              学内のさまざまな号館を巡り、謎を解き明かそう!
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-4">
               <div className="flex items-start gap-3">
-                <div className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-kin-light text-kin-deep">
-                  <Trophy className="h-5 w-5" />
-                </div>
+                <MapPin className="w-6 h-6 text-blue-600 mt-1 flex-shrink-0" />
                 <div>
-                  <h3 className="font-mincho text-lg font-bold text-ink">景品</h3>
-                  <p className="whitespace-pre-line text-sm text-sumi">{festival.prizeInfo}</p>
+                  <h3 className="font-semibold text-lg">6つの学部を探索</h3>
+                  <p className="text-gray-600">
+                    好きな学部から謎解きをスタート！順番は自由です
+                  </p>
+                  <ul className="text-sm text-gray-600 mt-2 space-y-1">
+                    <li>• 健康福祉学部（1,2,3号館）</li>
+                    <li>• 保健医療学部（4,5号館）</li>
+                    <li>• 薬学部（7号館）</li>
+                    <li>• 人間発達学部/子ども教育学科（8,9号館）</li>
+                    <li>• 農学部（10号館）</li>
+                    <li>• 人間発達学部/心理学科（未定号館）</li>
+                  </ul>
                 </div>
               </div>
-            )}
-          </div>
 
-          {festival.rules.length > 0 && (
-            <div className="rounded-lg border border-kin/40 bg-kin-light/70 p-4">
-              <h3 className="mb-2 flex items-center gap-2 font-mincho font-bold text-kin-deep">
-                <ScrollText className="h-4 w-4" />
-                注意事項
-              </h3>
-              <ul className="list-disc space-y-1 pl-5 text-sm text-ink">
-                {festival.rules.map((rule, i) => (
-                  <li key={i}>{rule}</li>
-                ))}
+              <div className="flex items-start gap-3">
+                <Search className="w-6 h-6 text-green-600 mt-1 flex-shrink-0" />
+                <div>
+                  <h3 className="font-semibold text-lg">謎解き</h3>
+                  <p className="text-gray-600">
+                    階段の壁や掲示板に貼られた本学のイベント情報がヒント！<br />
+                    サイトの指示に従って謎を解き進めよう
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3">
+                <Trophy className="w-6 h-6 text-yellow-600 mt-1 flex-shrink-0" />
+                <div>
+                  <h3 className="font-semibold text-lg">景品をゲット！</h3>
+                  <p className="text-gray-600">
+                    すべての学部をクリアすると<br />
+                    1号館受付で景品を受け取れます
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="bg-amber-50 p-4 rounded-lg border border-amber-200">
+              <h3 className="font-semibold text-amber-900 mb-2">⚠️ 注意事項</h3>
+              <ul className="list-disc list-inside space-y-1 text-gray-700 text-sm">
+                <li>景品はすべての学部をクリアした方のみお渡しします</li>
+                <li>景品を受け取る際はスクリーンショットではなく、実際の画面を見せてください</li>
+                <li>各号館の謎解きは順不同でクリア可能です</li>
+                <li>掲示物をよく観察しながら進めましょう</li>
               </ul>
             </div>
-          )}
 
-          <Link to="/select" className="block">
-            <Button className="h-14 w-full bg-gradient-to-r from-fuji to-fuji-deep text-lg font-mincho tracking-widest text-washi hover:from-fuji-deep hover:to-fuji-deep shadow-lg">
-              コースを選ぶ
-            </Button>
-          </Link>
-        </section>
+            <Link to="/select" className="block">
+              <Button className="w-full text-lg h-14 bg-gradient-to-r from-blue-600 to-green-600 hover:from-blue-700 hover:to-green-700">
+                学部選択へ進む
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
 
-        {account && (
-          <p className="text-center text-xs text-sumi/80">
-            {account.name} さん ／ 引き継ぎコード <span className="font-mono font-semibold tracking-wider">{account.participantId}</span>
-          </p>
-        )}
-
-        <p className="text-center text-xs text-sumi/70">
-          ©️ {new Date().getFullYear()} {festival.organizer}
-          <a href="/editor" onClick={openEditor} className="ml-3 text-sumi/70 underline-offset-2 hover:underline">作成画面</a>
+        <p className="text-center text-sm text-gray-500">
+          ©️ 2026 高崎健康福祉大学 新入生歓迎委員会
         </p>
       </div>
-    </JpScene>
+    </div>
   );
 }
